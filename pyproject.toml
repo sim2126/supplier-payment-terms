@@ -1,0 +1,16 @@
+[project]
+name = "supplier-payment-terms"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.135.1",
+    "psycopg[binary]==3.3.3",
+    "pydantic==2.14.4",
+    "uvicorn==0.41.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2==2.18.1",
+    "pytest==9.0.2",
+]

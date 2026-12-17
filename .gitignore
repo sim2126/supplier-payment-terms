@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.local/
+.neon
+.railway/
+.venv/
+.pytest_cache/
+__pycache__/
+submission/
+Synq AI - FDE Candidate Exercise.md

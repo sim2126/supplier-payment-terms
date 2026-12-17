@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pilot
+      POSTGRES_USER: pilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env with scripts/dev_env.py}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pilot", "-d", "pilot"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - pilot-data:/var/lib/postgresql/data
+
+  migrate:
+    build: .
+    command: ["python", "-m", "app.migrate"]
+    environment:
+      DATABASE_URL_DIRECT: ${DATABASE_URL_DIRECT:?Generate .env with scripts/dev_env.py}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Generate .env with scripts/dev_env.py}
+      ALDER_FEED_TOKEN: ${ALDER_FEED_TOKEN}
+      ALDER_OPERATIONS_TOKEN: ${ALDER_OPERATIONS_TOKEN}
+      ALDER_FINANCE_TOKEN: ${ALDER_FINANCE_TOKEN}
+      BIRCH_FEED_TOKEN: ${BIRCH_FEED_TOKEN}
+      BIRCH_OPERATIONS_TOKEN: ${BIRCH_OPERATIONS_TOKEN}
+      BIRCH_FINANCE_TOKEN: ${BIRCH_FINANCE_TOKEN}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    environment:
+      TEST_DATABASE_URL: ${DATABASE_URL_DIRECT:?Generate .env with scripts/dev_env.py}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pilot-data:
